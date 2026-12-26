@@ -48,7 +48,7 @@ body{background:var(--cin-ink);color:var(--cin-paper)}
 .hero-scene-wrap{height:570px;min-width:0;position:relative;display:flex;align-items:center;justify-content:center}
 .cinematic-scene{position:absolute;inset:0;z-index:1;min-height:360px}
 .cinematic-scene canvas{display:block;width:100%;height:100%;outline:0}
-.scene-fallback{position:absolute;inset:auto 0 12%;display:flex;flex-direction:column;align-items:center;gap:8px;color:#d9a1a4;pointer-events:none;opacity:.7}
+.scene-fallback{display:none;position:absolute;inset:auto 0 12%;display:flex;flex-direction:column;align-items:center;gap:8px;color:#d9a1a4;pointer-events:none;opacity:.7}
 .scene-fallback span{font-size:8px;letter-spacing:.2em}
 .scene-fallback b{font:500 17px Manrope;letter-spacing:-.3px;color:#f0d8d5}
 .scene-index{position:absolute;top:10px;left:4%;z-index:2;display:flex;align-items:center;gap:12px;font-size:8px;letter-spacing:.18em;color:#d7a4a5}
