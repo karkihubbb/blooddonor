@@ -1,128 +1,117 @@
-import {Canvas,useFrame,useThree} from '@react-three/fiber'
-import {useEffect,useMemo,useRef,type RefObject} from 'react'
-import * as T from 'three'
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
-
-const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
-const path=new T.CatmullRomCurve3([
- V(0,0,0),V(-1.2,.3,-5),V(-3,.7,-11),V(-1.1,-.2,-17),
- V(2.2,.5,-23),V(1.2,-.4,-29),V(0,0,-36)
-])
-function cellGeo(){
- const a:T.Vector2[]=[],b:T.Vector2[]=[]
- for(let i=0;i<=18;i++){
-  const r=i/18,z=.48*Math.sqrt(1-r*r)*(.2+2*r*r-1.12*r**4)
-  a.push(new T.Vector2(r,-z));b.unshift(new T.Vector2(r,z))
- }
- return new T.LatheGeometry([...a,...b],40)
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#100207;--ink-2:#1b050c;--red:#a81730;--red-bright:#ef4058;--paper:#f3eee8;--paper-2:#e8ded5;--muted:#c9b8b7;--line:rgba(255,255,255,.16);font-family:'DM Sans',system-ui,sans-serif;color:var(--paper);background:var(--ink);font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-size:16px;line-height:1.65;overflow-x:hidden}
+a{color:inherit}button,input,select{font:inherit}ul,ol{list-style:none}
+::selection{background:#ef4058;color:#fff}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 70% 38%,#4b0b1b 0%,#21050e 35%,#100207 74%)}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,2,7,.42),transparent 58%),linear-gradient(0deg,rgba(16,2,7,.3),transparent 45%);pointer-events:none}
+.scene canvas{display:block}
+main,footer{position:relative;z-index:1}
+header{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:calc(1rem + env(safe-area-inset-top)) 6vw 1rem;background:linear-gradient(180deg,rgba(16,2,7,.94),rgba(16,2,7,.72));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px)}
+.brand{font-family:Manrope,sans-serif;font-size:.9rem;font-weight:800;letter-spacing:-.035em;text-decoration:none;display:flex;align-items:center;gap:.75rem}
+.brand:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red-bright);box-shadow:0 0 18px #ef405899}
+nav{display:flex;gap:2.4rem;align-items:center}
+nav a{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#d9c9c9;transition:color .25s}
+nav a:hover{color:#fff}
+.menu{display:none}
+.progress{position:fixed;z-index:12;left:0;top:0;height:2px;width:100%;transform-origin:left;background:var(--red-bright);box-shadow:0 0 12px #ef4058}
+section{position:relative;min-height:100svh;padding:8rem 8vw 6rem;display:flex;flex-direction:column;justify-content:center;gap:1.7rem;scroll-margin-top:4rem}
+h1,h2,h3{font-family:Manrope,'DM Sans',sans-serif;font-weight:600;letter-spacing:-.065em}
+h1{font-size:clamp(4rem,10.5vw,10.8rem);line-height:.91;max-width:10ch}
+h2{font-size:clamp(3rem,7.2vw,7.4rem);line-height:.96;max-width:12ch}
+p{max-width:38rem;color:inherit}
+.eyebrow,.section-index{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:#ff8794;display:flex;align-items:center;gap:.8rem}
+.eyebrow:before{content:"";width:28px;height:1px;background:currentColor}
+.hero{min-height:100svh;justify-content:flex-end;padding-bottom:12vh}
+.hero h1{max-width:9ch;text-shadow:0 12px 54px #100207aa}
+.hero h1>span{display:block;overflow:hidden;padding:0 0 .07em}
+.hero h1 span span{display:block}
+.hero>p{font-size:clamp(1rem,1.5vw,1.25rem);max-width:31rem;color:#e0cecf;margin-top:.3rem}
+.hero-meta{position:absolute;right:8vw;bottom:14vh;display:grid;gap:.5rem;text-align:right;color:#e8cfd0}
+.hero-meta strong{font-family:Manrope,sans-serif;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+.hero-meta span{font-size:.72rem;color:#bfa8aa}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.7rem}
+.actions a,button{font-family:inherit;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-height:54px;padding:1rem 1.55rem;border:1px solid rgba(255,255,255,.55);background:transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:1.2rem;cursor:pointer;transition:background .3s,border-color .3s,color .3s,transform .3s}
+.actions a:after{content:"↗";font-size:1rem;transition:transform .3s}
+.actions a:hover:after{transform:translate(3px,-3px)}
+.actions a:first-child,form button{background:var(--red);border-color:var(--red);color:#fff}
+.actions a:hover,button:hover:enabled{background:#fff;color:var(--ink);border-color:#fff;transform:translateY(-2px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #ff8794;outline-offset:4px}
+.story{min-height:115svh;background:linear-gradient(180deg,transparent,rgba(16,2,7,.5) 22%,rgba(16,2,7,.78) 75%,transparent);padding-left:15vw}
+.story .story-label{margin-bottom:1.3rem}
+.story p{max-width:19ch;font-family:Manrope,sans-serif;font-size:clamp(2.1rem,5.1vw,5.5rem);line-height:1.13;letter-spacing:-.055em;text-shadow:0 4px 30px #100207}
+.story em{font-style:normal;color:#ff9aa5}
+.paper{background:var(--paper);color:#211116}
+.paper p{color:#6e5a5d}
+.paper .eyebrow{color:var(--red)}
+.paper h2{max-width:10ch}
+.paper.alt{background:var(--red);color:#fff}
+.paper.alt p{color:#f5dfe2}
+.paper.alt .eyebrow{color:#ffd4d9}
+.paper.alt button{background:var(--ink)!important;border-color:var(--ink)!important}
+.paper.alt button:hover{background:#fff!important;color:var(--ink)!important}
+.paper.trust{min-height:75svh;background:var(--paper-2)}
+.paper.trust p{max-width:48rem}
+.paper.trust p+p{border-top:1px solid #21111622;padding-top:1rem}
+label{display:grid;gap:.45rem;font-size:.82rem;font-weight:700;color:inherit}
+input,select{font:inherit;font-size:1rem;width:100%;min-height:54px;padding:.7rem .85rem;border:1px solid #c9bcb7;background:#fff;color:#211116;border-radius:0;outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #a817301c}
+.row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:1rem;align-items:end}
+.stack{display:grid;gap:1.1rem;max-width:38rem}
+.check{display:flex;gap:.8rem;align-items:center;min-height:42px;font-weight:500}
+.check input{width:20px;height:20px;min-height:20px;accent-color:var(--red)}
+.note{border-left:3px solid var(--red);padding:.7rem 1rem;background:#a817300a;color:inherit!important;font-size:.9rem}
+.paper.alt .note{border-color:#fff;background:#fff1}
+#find ul{margin-top:1.5rem;border-top:1px solid #21111622}
+#find ul li{display:grid;grid-template-columns:5rem 1fr auto;gap:1.2rem;align-items:center;padding:1.1rem 0;border-bottom:1px solid #21111622}
+#find ul b{font-family:Manrope,sans-serif;font-size:2.4rem;letter-spacing:-.08em;color:var(--red)}
+#find ul strong{font-size:1rem}
+#find ul small{display:block;color:#806e70;font-size:.78rem}
+#find ul a{font-size:.78rem;font-weight:700;color:var(--red)}
+.how{overflow:hidden;min-height:100svh;background:linear-gradient(180deg,rgba(16,2,7,.15),rgba(16,2,7,.62));}
+.how>h2{max-width:11ch}
+.track{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:2rem;margin-top:1.5rem}
+.track li{border-top:1px solid #ffffff55;padding-top:1.4rem;min-height:290px;display:flex;flex-direction:column;gap:1rem}
+.track i{font-family:Manrope,sans-serif;font-style:normal;font-size:clamp(4rem,9vw,8rem);font-weight:600;letter-spacing:-.1em;line-height:.95;color:transparent;-webkit-text-stroke:1px #ff8794}
+.track h3{font-size:clamp(1.4rem,2.1vw,2rem);line-height:1.1;max-width:13ch}
+.track p{font-size:.9rem;color:#d2bfc1;max-width:22rem}
+.track.wide{display:flex;gap:8vw;width:max-content;padding-right:15vw}
+.track.wide li{width:28vw;min-width:300px}
+.close{align-items:center;text-align:center;min-height:90svh;background:radial-gradient(ellipse at center,rgba(100,7,26,.32),transparent 58%)}
+.close h2{max-width:10ch}
+.close .eyebrow{justify-content:center}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;padding:3.2rem 8vw calc(3.2rem + env(safe-area-inset-bottom));background:#0b0104;color:#e9dadd;border-top:1px solid #ffffff1c}
+footer strong{font-family:Manrope,sans-serif;margin-right:auto;letter-spacing:-.03em}
+footer a{font-size:.78rem;color:#cbb9bc;text-decoration:none}
+footer a:hover{color:#fff}
+footer span{width:100%;padding-top:1.4rem;border-top:1px solid #ffffff1c;color:#9d888d;font-size:.75rem}
+@media(max-width:900px){.hero-meta{display:none}.track{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr 1fr}.row button{grid-column:1/-1}}
+@media(max-width:700px){
+ header{padding-left:5vw;padding-right:5vw}.brand{font-size:.78rem}
+ .menu{display:inline-flex;min-height:42px;padding:.55rem 1rem}
+ nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:1rem;padding:1.2rem 5vw 1.5rem;background:#100207f5;border-bottom:1px solid #ffffff22}
+ nav.open{display:flex}
+ nav a{font-size:.82rem}
+ section{padding:7rem 7vw 4.5rem;min-height:88svh}
+ .hero{min-height:100svh;padding-bottom:12vh}
+ .hero h1{font-size:clamp(3.7rem,15vw,6.4rem)}
+ .story{padding-left:9vw;min-height:100svh}
+ .story p{font-size:clamp(2.15rem,9vw,3.6rem)}
+ h2{font-size:clamp(2.8rem,12vw,5rem)}
+ .row{grid-template-columns:1fr}
+ .row button{grid-column:auto}
+ #find ul li{grid-template-columns:3.8rem 1fr;gap:.8rem}
+ #find ul b{font-size:2rem}
+ #find ul a{grid-column:2}
+ .track{grid-template-columns:1fr;gap:1.6rem}
+ .track li{min-height:0;padding-bottom:1.4rem}
+ .track i{font-size:5rem}
+ .track.wide{display:grid;width:auto;padding-right:0}
+ .close{min-height:75svh}
+ footer{padding-left:7vw;padding-right:7vw}
+ footer strong{width:100%}
 }
-function dropGeo(){
- return new T.LatheGeometry(Array.from({length:64},(_,i)=>{
-  const t=Math.PI*(1-i/63)
-  return new T.Vector2(Math.sin(t)*Math.sin(t/2)**1.6,Math.cos(t))
- }),96)
-}
-function blood(){
- const m=new T.MeshPhysicalMaterial({color:'#a5162b',roughness:.24,metalness:.08,clearcoat:1,clearcoatRoughness:.1,emissive:'#240008',emissiveIntensity:.55})
- m.onBeforeCompile=s=>{
-  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.32,.012,.025) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.8);')
- }
- return m
-}
-function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
- const {gl,scene,size}=useThree()
- useEffect(()=>{
-  const generator=new T.PMREMGenerator(gl)
-  const environment=generator.fromScene(new RoomEnvironment(),.04)
-  scene.environment=environment.texture
-  scene.environmentIntensity=.55
-  return()=>{environment.dispose();generator.dispose()}
- },[gl,scene])
- const cells=useRef<T.InstancedMesh>(null!)
- const drop=useRef<T.Group>(null!)
- const ripples=useRef<T.Group>(null!)
- const progress=useRef(0)
- const geometry=useMemo(()=>[cellGeo(),dropGeo()],[])
- const material=useMemo(()=>[blood(),new T.MeshPhysicalMaterial({color:'#d32940',roughness:.12,metalness:.06,clearcoat:1,emissive:'#3a000b',emissiveIntensity:.35})],[])
- const seeds=useMemo(()=>Array.from({length:n},(_,i)=>({
-  u:(i*.61803398875)%1,angle:i*2.3999632297,
-  radius:1.35+((i*17)%100)/100*2.15,
-  scale:.075+((i*13)%100)/100*.17,
-  speed:.003+((i*7)%100)/100*.009,
-  phase:(i*11)%100/100*Math.PI*2
- })),[n])
- const dummy=useMemo(()=>new T.Object3D(),[])
- const target=useMemo(()=>V(0,0,0),[])
- const cameraTarget=useMemo(()=>V(0,0,0),[])
- const cameraGoal=useMemo(()=>V(0,0,0),[])
- const end=useMemo(()=>path.getPointAt(.97),[])
- const rings=useMemo(()=>[0,1,2].map(i=>new T.TorusGeometry(1+i*.55,.008,8,100)),[])
- useFrame(({clock,camera},delta)=>{
-  const time=still?0:clock.elapsedTime
-  progress.current+=(p.current-progress.current)*Math.min(1,delta*2.2)
-  const k=T.MathUtils.clamp(progress.current,0,1)
-  const small=size.width<800
-  const at=.015+k*.91
-  const route=path.getPointAt(at,target)
-  cameraGoal.copy(route).add(V(small?.1:0,small?1.2:1.15,small?7.8:7.2))
-  camera.position.lerp(cameraGoal,1-Math.exp(-delta*2.2))
-  const ahead=path.getPointAt(Math.min(.999,at+.1),cameraTarget)
-  cameraTarget.lerp(ahead,1-Math.exp(-delta*2.4))
-  camera.lookAt(cameraTarget)
-  if(drop.current){
-   const intro=1-T.MathUtils.smoothstep(k,.08,.28)
-   drop.current.position.set(small?1.1:2.45,small?1.25:.15,-1.1)
-   drop.current.scale.setScalar((small?.62:1.42)*(1+Math.sin(time*1.5)*.012)*intro)
-   drop.current.rotation.set(.08, time*.11, -.08)
-  }
-  if(ripples.current){
-   ripples.current.position.set(small?1.1:2.45,small?.05:-.95,-1.1)
-   ripples.current.rotation.x=-Math.PI/2
-   ripples.current.children.forEach((child,i)=>{
-    const pulse=(time*.18+i/3)%1
-    child.scale.setScalar(.28+pulse*1.65)
-    const mat=(child as T.Mesh).material as T.MeshBasicMaterial
-    mat.opacity=(1-pulse)*.24
-   })
-  }
-  for(let i=0;i<n;i++){
-   const c=seeds[i]
-   const u=(c.u+time*c.speed+k*.035)%1
-   const point=path.getPointAt(u,dummy.position)
-   const swirl=c.angle+time*.16+c.phase
-   dummy.position.set(point.x+Math.cos(swirl)*c.radius,point.y+Math.sin(swirl)*c.radius*.72,point.z)
-   const gather=T.MathUtils.smoothstep(k,.72,1)
-   dummy.position.lerp(target.set(end.x+Math.cos(swirl)*(1.2+(i%4)*.16),end.y+Math.sin(swirl)*(1.2+(i%4)*.16),end.z),gather*.72)
-   dummy.rotation.set(swirl*.3,time*.22+c.angle,swirl)
-   const scale=c.scale*(.9+.1*Math.sin(time*1.4+c.phase))
-   dummy.scale.set(scale,scale*.8,scale)
-   dummy.updateMatrix()
-   cells.current.setMatrixAt(i,dummy.matrix)
-  }
-  cells.current.instanceMatrix.needsUpdate=true
- })
- return <>
-  <group ref={drop}>
-   <mesh geometry={geometry[1]} material={material[1]}/>
-   <mesh geometry={geometry[1]} scale={1.025} material={new T.MeshPhysicalMaterial({color:'#ff5264',roughness:.2,transparent:true,opacity:.12,side:T.BackSide})}/>
-  </group>
-  <group ref={ripples}>
-   {rings.map((g,i)=><mesh key={i} geometry={g}><meshBasicMaterial color="#ff5264" transparent opacity={.2} depthWrite={false}/></mesh>)}
-  </group>
-  <instancedMesh ref={cells} args={[geometry[0],material[0],n]} frustumCulled={false}/>
-  <mesh geometry={new T.TubeGeometry(path,180,.018,8,false)}>
-   <meshBasicMaterial color="#9f1d2d" transparent opacity={.3}/>
-  </mesh>
- </>
-}
-export default function Scene(props:{p:RefObject<number>,still:boolean,paused:boolean}){
- return <Canvas dpr={[1,1.6]} camera={{fov:43,position:[0,1,7]}} frameloop={props.paused?'never':props.still?'demand':'always'}>
-  <color attach="background" args={['#100207']}/>
-  <fog attach="fog" args={['#100207',8,30]}/>
-  <ambientLight intensity={.5} color="#ffd5d1"/>
-  <directionalLight position={[-4,5,6]} intensity={2.4} color="#fff0e9"/>
-  <pointLight position={[5,1,2]} intensity={34} color="#ff2949" distance={18}/>
-  <pointLight position={[-5,-3,-10]} intensity={15} color="#a10b2a" distance={22}/>
-  <World p={props.p} still={props.still} n={typeof window!=='undefined'&&window.innerWidth<800?90:230}/>
- </Canvas>
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
