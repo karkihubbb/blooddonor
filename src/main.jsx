@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import { ArrowRight, ArrowUpRight, ArrowDownToLine, BadgeCheck, Check, ChevronDown, Droplet, HeartHandshake, HeartPulse, MapPin, Menu, Search, ShieldCheck, X, LockKeyhole, Trash2, LogIn, LogOut, FileText, Eye, UserCheck, Phone, Quote } from 'lucide-react';
 import './style.css';
 import './mobile-polish.css';
-import CinematicWorld from './CinematicWorld.jsx';
+const CinematicWorld = lazy(() => import('./CinematicWorld.jsx'));
 import './cinematic-v2.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://fpibnalcztfghugtpjex.supabase.co';
@@ -351,7 +351,7 @@ function App() {
     </div>}
 
     <main>
-      <section className="hero" id="home"><CinematicWorld/><div className="hero-grid"></div><div className="container hero-content">
+      <section className="hero" id="home"><Suspense fallback={<div className="cinematic-world cinematic-world-loading" aria-hidden="true"/>}><CinematicWorld/></Suspense><div className="hero-grid"></div><div className="container hero-content">
         <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"></span>{t.eyebrow}</div><h1>{t.title}<br/><em>{t.titleAccent}</em></h1><p className="hero-intro">{t.intro}</p><div className="hero-actions"><button className="button button-donor-primary" onClick={()=>scrollTo('donate')}><HeartHandshake size={19}/>{t.become}<ArrowUpRight size={17}/></button><button className="button button-light" onClick={()=>scrollTo('find')}>{lang==='ne'?'रक्तदाता खोज्नुहोस्':'Find a Donor'}<Search size={17}/></button></div><div className="hero-proof"><div className="proof-icon"><HeartHandshake size={18}/></div><span>{t.local}</span><span className="proof-dot"></span><span>{lang==='ne'?'स्वैच्छिक · सहमतिमा आधारित':'VOLUNTARY · CONSENT-BASED'}</span></div></div>
 
       <aside className="hero-awareness" aria-label="Blood donation awareness">
