@@ -70,7 +70,7 @@ function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
   cameraTarget.lerp(ahead,1-Math.exp(-delta*2.4))
   camera.lookAt(cameraTarget)
   if(drop.current){
-   const intro=1-T.MathUtils.smoothstep(k,.08,.28)
+   const intro=1-T.MathUtils.smoothstep(k,.12,.5)
    drop.current.position.set(small?1.1:2.45,small?1.25:.15,-1.1)
    drop.current.scale.setScalar((small?.62:1.42)*(1+Math.sin(time*1.5)*.012)*intro)
    drop.current.rotation.set(.08, time*.11, -.08)
@@ -82,7 +82,7 @@ function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
     const pulse=(time*.18+i/3)%1
     child.scale.setScalar(.28+pulse*1.65)
     const mat=(child as T.Mesh).material as T.MeshBasicMaterial
-    mat.opacity=(1-pulse)*.24
+    mat.opacity=(1-pulse)*.38
    })
   }
   for(let i=0;i<n;i++){
@@ -121,8 +121,8 @@ export default function Scene(props:{p:RefObject<number>,still:boolean,paused:bo
   <fog attach="fog" args={['#100207',8,30]}/>
   <ambientLight intensity={.5} color="#ffd5d1"/>
   <directionalLight position={[-4,5,6]} intensity={2.4} color="#fff0e9"/>
-  <pointLight position={[5,1,2]} intensity={34} color="#ff2949" distance={18}/>
-  <pointLight position={[-5,-3,-10]} intensity={15} color="#a10b2a" distance={22}/>
+  <pointLight position={[5,1,2]} intensity={13} color="#ff2949" distance={18}/>
+  <pointLight position={[-5,-3,-10]} intensity={8} color="#a10b2a" distance={22}/>
   <World p={props.p} still={props.still} n={typeof window!=='undefined'&&window.innerWidth<800?90:230}/>
  </Canvas>
 }
