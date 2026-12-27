@@ -7,8 +7,12 @@ import './mobile-polish.css';
 const CinematicWorld = lazy(() => import('./CinematicWorld.jsx'));
 import './cinematic-v2.css';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://fpibnalcztfghugtpjex.supabase.co';
-const supabasePublicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_1_zray2a3tJXitgo0Yr3mg_LY8FUBPb';
+// V2 previews must never write to the live donor database. Only an explicitly
+// configured staging project may be used; the production project is blocked here.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabasePublicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const isStagingBackend = import.meta.env.VITE_SUPABASE_STAGE === 'staging'
+  && !supabaseUrl.includes('fpibnalcztfghugtpjex.supabase.co');
 
 // Accept a modern publishable key or a legacy JWT whose role is explicitly "anon".
 // Never allow service_role or sb_secret keys into browser code.
@@ -26,7 +30,7 @@ function isSafeSupabasePublicKey(value) {
   }
 }
 
-const supabase = supabaseUrl && isSafeSupabasePublicKey(supabasePublicKey)
+const supabase = isStagingBackend && supabaseUrl && isSafeSupabasePublicKey(supabasePublicKey)
   ? createClient(supabaseUrl, supabasePublicKey)
   : null;
 
