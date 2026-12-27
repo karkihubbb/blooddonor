@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - build/bir-samparka-foundation
+      - v2-cinematic
   pull_request:
     branches:
       - main
