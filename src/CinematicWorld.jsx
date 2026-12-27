@@ -135,7 +135,7 @@ export default function CinematicWorld() {
           uniform float uScroll;
           void main() {
             vec2 centered = vUv - 0.5;
-            float edge = smoothstep(0.5, 0.12, length(centered));
+            float edge = 1.0 - smoothstep(0.12, 0.5, length(centered));
             float bands = 0.5 + 0.5 * sin(length(centered) * 78.0 - uTime * 1.4);
             float sheen = smoothstep(0.25, 0.85, bands) * 0.14;
             vec3 deep = vec3(0.28, 0.012, 0.055);
