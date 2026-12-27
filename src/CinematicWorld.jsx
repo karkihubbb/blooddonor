@@ -99,6 +99,73 @@ export default function CinematicWorld() {
       floor.receiveShadow = true;
       world.add(floor);
 
+      // A shallow liquid-glass basin sits flush with the polished floor.
+      // Its shader creates broad, restrained concentric ripples rather than particle effects.
+      const rippleUniforms = {
+        uTime: { value: 0 },
+        uStrength: { value: 0.22 },
+        uScroll: { value: 0 }
+      };
+      const rippleMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: rippleUniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          varying float vWave;
+          uniform float uTime;
+          uniform float uStrength;
+          uniform float uScroll;
+          void main() {
+            vUv = uv;
+            vec3 p = position;
+            float d = length(p.xy);
+            float waveA = sin(d * 5.2 - uTime * 1.45) * 0.035;
+            float waveB = sin(d * 9.0 - uTime * 1.05 + 0.8) * 0.012;
+            float swell = sin(p.x * 1.3 + uTime * 0.34) * 0.018;
+            p.z += (waveA + waveB + swell) * uStrength * (1.0 + uScroll * 1.2);
+            vWave = waveA + waveB;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          varying float vWave;
+          uniform float uTime;
+          uniform float uScroll;
+          void main() {
+            vec2 centered = vUv - 0.5;
+            float edge = smoothstep(0.5, 0.12, length(centered));
+            float bands = 0.5 + 0.5 * sin(length(centered) * 78.0 - uTime * 1.4);
+            float sheen = smoothstep(0.25, 0.85, bands) * 0.14;
+            vec3 deep = vec3(0.28, 0.012, 0.055);
+            vec3 light = vec3(0.86, 0.20, 0.31);
+            vec3 color = mix(deep, light, bands * 0.32 + sheen);
+            float alpha = edge * (0.20 + sheen + abs(vWave) * 1.4) * (0.72 + uScroll * 0.2);
+            gl_FragColor = vec4(color, alpha);
+          }
+        `
+      });
+      const liquidBasin = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 8.8, 120, 120), rippleMaterial);
+      liquidBasin.rotation.x = -Math.PI / 2;
+      liquidBasin.position.set(0.65, -2.455, -1.15);
+      world.add(liquidBasin);
+
+      const rippleRings = [];
+      for (let i = 0; i < 4; i += 1) {
+        const ringMaterial = new THREE.MeshBasicMaterial({
+          color: i % 2 ? '#d52a4b' : '#fff2ed',
+          transparent: true,
+          opacity: 0.17 - i * 0.025,
+          depthWrite: false
+        });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0 + i * 0.12, 0.012, 8, 128), ringMaterial);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0.65, -2.438 + i * 0.001, -1.15);
+        world.add(ring);
+        rippleRings.push(ring);
+      }
+
       const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(13, 31), ivory);
       ceiling.rotation.x = Math.PI / 2;
       ceiling.position.set(0, 4.9, -7);
@@ -347,6 +414,28 @@ export default function CinematicWorld() {
             }
           );
 
+          // Layered parallax: the near liquid, hero object and distant architecture move at different rates.
+          gsap.to(rippleUniforms.uScroll, {
+            value: 1, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.2 }
+          });
+          gsap.to(liquidBasin.position, {
+            z: -3.8, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.2 }
+          });
+          gsap.to(rippleRings.map((ring) => ring.scale), {
+            x: 2.35, y: 2.35, z: 2.35, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1200', scrub: 1.1 }
+          });
+          gsap.to(architecture.position, {
+            z: -1.15, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.25 }
+          });
+          gsap.to(conduit.position, {
+            y: -0.72, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.15 }
+          });
+
           gsap.to(hero.rotation, {
             y: Math.PI * 0.82, z: 0.025, ease: 'none',
             scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1100', scrub: 1.15 }
@@ -371,6 +460,13 @@ export default function CinematicWorld() {
         if (disposed) return;
         const elapsed = clock.getElapsedTime();
         if (!reduceMotion) {
+          rippleUniforms.uTime.value = elapsed;
+          rippleRings.forEach((ring, index) => {
+            const phase = (elapsed * 0.18 + index * 0.24) % 1;
+            const scale = 0.72 + phase * 1.35;
+            ring.scale.setScalar(scale);
+            ring.material.opacity = (1 - phase) * (0.13 - index * 0.018);
+          });
           hero.position.y = -0.12 + Math.sin(elapsed * 0.64) * 0.045;
           halo.rotation.y = -0.24 + elapsed * 0.11;
           orbit.rotation.y = 0.42 - elapsed * 0.075;
