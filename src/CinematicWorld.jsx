@@ -194,6 +194,15 @@ export default function CinematicWorld() {
       let context;
       if (!reducedMotion) {
         context = gsap.context(() => {
+          gsap.fromTo('.hero-copy .eyebrow', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)', duration: 0.85, ease: 'power3.out' });
+          gsap.fromTo('.hero h1', { clipPath: 'inset(0 0 100% 0)', y: 34 }, { clipPath: 'inset(0 0 0 0)', y: 0, duration: 1.15, delay: 0.1, ease: 'power4.out' });
+          gsap.fromTo('.hero-intro,.hero-actions,.hero-proof', { clipPath: 'inset(100% 0 0 0)', y: 22 }, { clipPath: 'inset(0 0 0 0)', y: 0, duration: 0.8, delay: 0.24, stagger: 0.12, ease: 'power3.out' });
+          gsap.fromTo('.hero-awareness', { clipPath: 'inset(0 0 100% 0)', y: 38 }, { clipPath: 'inset(0 0 0 0)', y: 0, duration: 1.05, delay: 0.18, ease: 'power3.out' });
+          gsap.utils.toArray('.section-heading').forEach((element) => {
+            gsap.fromTo(element, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 84%', toggleActions: 'play none none reverse' } });
+          });
+          gsap.fromTo('.donor-card', { y: 26, clipPath: 'inset(0 0 100% 0)' }, { y: 0, clipPath: 'inset(0 0 0 0)', duration: 0.72, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.donor-grid', start: 'top 82%', toggleActions: 'play none none reverse' } });
+          gsap.fromTo('.awareness-grid article', { y: 34, clipPath: 'inset(0 0 100% 0)' }, { y: 0, clipPath: 'inset(0 0 0 0)', duration: 0.78, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.awareness-grid', start: 'top 82%', toggleActions: 'play none none reverse' } });
           gsap.to(dropGroup.rotation, { y: Math.PI * 0.72, z: 0.035, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1050', scrub: 1 } });
           gsap.to(camera.position, { x: -0.9, y: 0.9, z: 7.1, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1050', scrub: 1 } });
           gsap.to(corridor.rotation, { y: 0.075, ease: 'none', scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'bottom top', scrub: 1 } });
