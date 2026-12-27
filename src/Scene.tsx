@@ -117,8 +117,6 @@ function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
 }
 export default function Scene(props:{p:RefObject<number>,still:boolean,paused:boolean}){
  return <Canvas gl={{alpha:true,antialias:true}} dpr={[1,1.6]} camera={{fov:43,position:[0,1,7]}} frameloop={props.paused?'never':props.still?'demand':'always'}>
-  <color attach="background" args={['#100207']}/>
-  <fog attach="fog" args={['#100207',8,30]}/>
   <ambientLight intensity={.5} color="#ffd5d1"/>
   <directionalLight position={[-4,5,6]} intensity={2.4} color="#fff0e9"/>
   <pointLight position={[5,1,2]} intensity={13} color="#ff2949" distance={18}/>
