@@ -78,3 +78,21 @@
 @media(prefers-reduced-motion:reduce){
   .donor-card,.awareness-grid article{transition:none}
 }
+
+/* Scroll-led liquid transition: a soft, asymmetric waterline between hero and content. */
+.hero-bottom{position:relative;isolation:isolate}
+.hero-bottom::before{
+  content:"";position:absolute;z-index:-1;left:-4%;right:-4%;top:-23px;height:46px;
+  background:rgba(255,255,255,.88);border-radius:48% 52% 0 0 / 85% 100% 0 0;
+  filter:drop-shadow(0 -7px 15px rgba(119,25,47,.035));pointer-events:none
+}
+.intro-band{position:relative;overflow:hidden}
+.intro-band::before{
+  content:"";position:absolute;left:-8%;right:-8%;top:-30px;height:58px;
+  background:#fff;border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow:0 -8px 22px rgba(104,25,42,.035);pointer-events:none
+}
+@media(max-width:680px){
+  .hero-bottom::before{top:-14px;height:28px}
+  .intro-band::before{top:-18px;height:36px}
+}
