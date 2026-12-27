@@ -423,10 +423,6 @@ export default function CinematicWorld() {
             z: -3.8, ease: 'none',
             scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.2 }
           });
-          gsap.to(rippleRings.map((ring) => ring.scale), {
-            x: 2.35, y: 2.35, z: 2.35, ease: 'none',
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1200', scrub: 1.1 }
-          });
           gsap.to(architecture.position, {
             z: -1.15, ease: 'none',
             scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=1450', scrub: 1.25 }
@@ -463,7 +459,7 @@ export default function CinematicWorld() {
           rippleUniforms.uTime.value = elapsed;
           rippleRings.forEach((ring, index) => {
             const phase = (elapsed * 0.18 + index * 0.24) % 1;
-            const scale = 0.72 + phase * 1.35;
+            const scale = (0.72 + phase * 1.35) * (1 + rippleUniforms.uScroll.value * 0.55);
             ring.scale.setScalar(scale);
             ring.material.opacity = (1 - phase) * (0.13 - index * 0.018);
           });
