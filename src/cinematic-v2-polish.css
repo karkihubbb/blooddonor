@@ -1,0 +1,80 @@
+
+/* Cinematic V2 — architectural composition and responsive polish */
+.hero{
+  min-height:min(920px,calc(100svh - 34px));
+  background:#f5f0ec;
+}
+.hero::before{
+  background:
+    linear-gradient(90deg,rgba(250,248,245,.98) 0%,rgba(250,248,245,.93) 31%,rgba(250,248,245,.42) 57%,rgba(250,248,245,.08) 100%),
+    linear-gradient(0deg,rgba(248,246,243,.16),rgba(248,246,243,.02));
+}
+.hero::after{height:140px;background:linear-gradient(0deg,rgba(248,246,243,.78),transparent)}
+.cinematic-world{inset:-2% -3% -1% 4%;opacity:.98}
+.cinematic-world canvas{filter:saturate(.94) contrast(1.025)}
+.hero-content{
+  grid-template-columns:minmax(0,1.06fr) minmax(270px,.58fr);
+  gap:clamp(28px,4.4vw,76px);
+  min-height:720px;
+  padding-top:56px;
+  padding-bottom:92px;
+}
+.hero-copy{max-width:690px}
+.hero h1{max-width:720px;font-size:clamp(58px,7.1vw,104px);line-height:.94;letter-spacing:-.078em}
+.hero-intro{max-width:450px;font-size:15px;line-height:1.82}
+.hero-awareness{
+  width:min(100%,352px);
+  padding:10px;
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(255,255,255,.94);
+  box-shadow:0 30px 80px rgba(66,24,36,.13);
+  backdrop-filter:blur(12px);
+}
+.hero-awareness-gallery{grid-template-columns:1.15fr .85fr;gap:7px}
+.hero-awareness-main{height:214px}
+.hero-awareness-side{height:164px}
+.hero-awareness-quote{padding:12px 11px 8px}
+.hero-awareness-quote p{font-size:16px}
+.hero-bottom{background:rgba(255,255,255,.64)}
+.hero-bottom-inner{min-height:58px}
+.section-pad{padding-top:104px;padding-bottom:108px}
+.directory-section{background:#fff}
+.portal-search{border-radius:4px;box-shadow:0 22px 54px rgba(52,28,34,.055)}
+.donor-card{border-radius:3px;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.donor-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(57,24,32,.09);border-color:rgba(178,15,49,.28)}
+.action-section{background:#a80e30}
+.form-card{border-radius:4px;box-shadow:0 28px 75px rgba(43,10,20,.16)}
+.awareness-grid article{border-radius:3px;transition:transform .25s ease,box-shadow .25s ease}
+.awareness-grid article:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(50,24,30,.07)}
+.footer{background:#fff}
+@media(max-width:900px){
+  .hero-content{grid-template-columns:minmax(0,1fr) minmax(230px,.62fr);gap:24px}
+  .hero-awareness{width:min(100%,310px)}
+  .hero-awareness-main{height:180px}
+  .hero-awareness-side{height:142px}
+  .hero h1{font-size:clamp(54px,8vw,82px)}
+}
+@media(max-width:680px){
+  .cinematic-world{inset:0 -28% 0 -18%;opacity:.52}
+  .hero{min-height:auto;padding-top:22px}
+  .hero::before{
+    background:linear-gradient(90deg,rgba(250,248,245,.95),rgba(250,248,245,.72)),
+      linear-gradient(0deg,rgba(250,248,245,.22),rgba(250,248,245,.05));
+  }
+  .hero-content{display:flex;flex-direction:column;align-items:stretch;gap:30px;min-height:0;padding-top:72px;padding-bottom:54px}
+  .hero-copy{max-width:100%}
+  .hero h1{font-size:clamp(48px,13vw,72px);line-height:.96;margin:22px 0}
+  .hero-intro{font-size:14px;max-width:100%}
+  .hero-actions{flex-wrap:wrap}
+  .hero-actions .button{flex:1;justify-content:center;min-width:0;padding-inline:12px}
+  .hero-awareness{width:100%;max-width:430px;justify-self:stretch;margin-left:auto}
+  .hero-awareness-main{height:180px}
+  .hero-awareness-side{height:140px}
+  .hero-proof{flex-wrap:wrap;row-gap:8px;font-size:8px}
+  .hero-bottom-inner{gap:14px;overflow:hidden;white-space:nowrap;font-size:8px}
+  .hero-bottom-caption{display:none}
+  .section-pad{padding-top:72px;padding-bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){
+  .donor-card,.awareness-grid article{transition:none}
+}
