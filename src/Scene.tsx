@@ -2,29 +2,126 @@ import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useEffect,useMemo,useRef,type RefObject} from 'react'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+
 const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
-const path=new T.CatmullRomCurve3([V(2.6,0,0),V(0,-.6,-6),V(-3,.4,-13),V(1,1.2,-20),V(3,-.5,-27),V(0,0,-34)])
-function cellGeo(){const a:T.Vector2[]=[],b:T.Vector2[]=[];for(let i=0;i<=14;i++){const r=i/14,z=.5*Math.sqrt(1-r*r)*(.207+2*r*r-1.12*r**4);a.push(new T.Vector2(r,-z));b.unshift(new T.Vector2(r,z))}return new T.LatheGeometry([...a,...b],28)}
-const dropGeo=()=>new T.LatheGeometry(Array.from({length:49},(_,i)=>{const t=Math.PI*(1-i/48);return new T.Vector2(Math.sin(t)*Math.sin(t/2)**1.6,Math.cos(t))}),72)
-function blood(roughness:number){const m=new T.MeshPhysicalMaterial({color:'#85081a',roughness,clearcoat:1,clearcoatRoughness:.12,emissive:'#1a0003'});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.6,.03,.05)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4);')};return m}
+const path=new T.CatmullRomCurve3([
+ V(0,0,0),V(-1.2,.3,-5),V(-3,.7,-11),V(-1.1,-.2,-17),
+ V(2.2,.5,-23),V(1.2,-.4,-29),V(0,0,-36)
+])
+function cellGeo(){
+ const a:T.Vector2[]=[],b:T.Vector2[]=[]
+ for(let i=0;i<=18;i++){
+  const r=i/18,z=.48*Math.sqrt(1-r*r)*(.2+2*r*r-1.12*r**4)
+  a.push(new T.Vector2(r,-z));b.unshift(new T.Vector2(r,z))
+ }
+ return new T.LatheGeometry([...a,...b],40)
+}
+function dropGeo(){
+ return new T.LatheGeometry(Array.from({length:64},(_,i)=>{
+  const t=Math.PI*(1-i/63)
+  return new T.Vector2(Math.sin(t)*Math.sin(t/2)**1.6,Math.cos(t))
+ }),96)
+}
+function blood(){
+ const m=new T.MeshPhysicalMaterial({color:'#a5162b',roughness:.24,metalness:.08,clearcoat:1,clearcoatRoughness:.1,emissive:'#240008',emissiveIntensity:.55})
+ m.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.32,.012,.025) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.8);')
+ }
+ return m
+}
 function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
  const {gl,scene,size}=useThree()
- useEffect(()=>{const g=new T.PMREMGenerator(gl),rt=g.fromScene(new RoomEnvironment(),.04);scene.environment=rt.texture;scene.environmentIntensity=.4;return()=>{rt.dispose();g.dispose()}},[gl,scene])
- const cells=useRef<T.InstancedMesh>(null!),drop=useRef<T.Mesh>(null!),q=useRef(0)
- const geo=useMemo(()=>[cellGeo(),dropGeo()],[]),mat=useMemo(()=>[blood(.35),blood(.08)],[])
- const seeds=useMemo(()=>Array.from({length:n},(_,i)=>({u:Math.random(),a:i*2.399,r:1+Math.random()*2.4,s:.1+Math.random()*.2,v:.006+Math.random()*.012})),[n])
- const o=useMemo(()=>new T.Object3D(),[]),end=useMemo(()=>path.getPointAt(.97),[]),tmp=useMemo(()=>V(0,0,0),[])
- useFrame(({clock,camera},dt)=>{const t=still?0:clock.elapsedTime;q.current+=(p.current-q.current)*Math.min(1,dt*3);const k=q.current,at=Math.min(.84,k*.9),gather=T.MathUtils.smoothstep(k,.82,1),small=size.width<800
-  path.getPointAt(at,camera.position);camera.position.z+=7;camera.position.x-=2.6*Math.max(0,1-k*6)
-  camera.lookAt(path.getPointAt(Math.min(1,at+.12),tmp).multiplyScalar(T.MathUtils.smoothstep(k,0,.15)))
-  drop.current.position.set(small?.45:2.6,(small?1.25:0)+Math.sin(t*.7)*.08,0);drop.current.scale.setScalar((small?.65:1.7)*(1+Math.sin(t*1.8)*.012));drop.current.rotation.y=t*.15
-  seeds.forEach((c,i)=>{path.getPointAt((c.u+t*c.v)%1,o.position);o.position.x+=Math.cos(c.a)*c.r;o.position.y+=Math.sin(c.a)*c.r
-   const w=i/n*Math.PI*2+t*.1;o.position.lerp(tmp.set(end.x+Math.cos(w)*(2.4+(i%5)*.12),end.y+Math.sin(w)*(2.4+(i%5)*.12),end.z),gather)
-   o.rotation.set(c.a+t*.3,c.a*2,t*.2);o.scale.setScalar(c.s);o.updateMatrix();cells.current.setMatrixAt(i,o.matrix)})
-  cells.current.instanceMatrix.needsUpdate=true})
- return <><mesh ref={drop} geometry={geo[1]} material={mat[1]}/><instancedMesh ref={cells} args={[geo[0],mat[0],n]} frustumCulled={false}/></>}
+ useEffect(()=>{
+  const generator=new T.PMREMGenerator(gl)
+  const environment=generator.fromScene(new RoomEnvironment(),.04)
+  scene.environment=environment.texture
+  scene.environmentIntensity=.55
+  return()=>{environment.dispose();generator.dispose()}
+ },[gl,scene])
+ const cells=useRef<T.InstancedMesh>(null!)
+ const drop=useRef<T.Group>(null!)
+ const ripples=useRef<T.Group>(null!)
+ const progress=useRef(0)
+ const geometry=useMemo(()=>[cellGeo(),dropGeo()],[])
+ const material=useMemo(()=>[blood(),new T.MeshPhysicalMaterial({color:'#d32940',roughness:.12,metalness:.06,clearcoat:1,emissive:'#3a000b',emissiveIntensity:.35})],[])
+ const seeds=useMemo(()=>Array.from({length:n},(_,i)=>({
+  u:(i*.61803398875)%1,angle:i*2.3999632297,
+  radius:1.35+((i*17)%100)/100*2.15,
+  scale:.075+((i*13)%100)/100*.17,
+  speed:.003+((i*7)%100)/100*.009,
+  phase:(i*11)%100/100*Math.PI*2
+ })),[n])
+ const dummy=useMemo(()=>new T.Object3D(),[])
+ const target=useMemo(()=>V(0,0,0),[])
+ const cameraTarget=useMemo(()=>V(0,0,0),[])
+ const cameraGoal=useMemo(()=>V(0,0,0),[])
+ const end=useMemo(()=>path.getPointAt(.97),[])
+ const rings=useMemo(()=>[0,1,2].map(i=>new T.TorusGeometry(1+i*.55,.008,8,100)),[])
+ useFrame(({clock,camera},delta)=>{
+  const time=still?0:clock.elapsedTime
+  progress.current+=(p.current-progress.current)*Math.min(1,delta*2.2)
+  const k=T.MathUtils.clamp(progress.current,0,1)
+  const small=size.width<800
+  const at=.015+k*.91
+  const route=path.getPointAt(at,target)
+  cameraGoal.copy(route).add(V(small?.1:0,small?1.2:1.15,small?7.8:7.2))
+  camera.position.lerp(cameraGoal,1-Math.exp(-delta*2.2))
+  const ahead=path.getPointAt(Math.min(.999,at+.1),cameraTarget)
+  cameraTarget.lerp(ahead,1-Math.exp(-delta*2.4))
+  camera.lookAt(cameraTarget)
+  if(drop.current){
+   const intro=1-T.MathUtils.smoothstep(k,.08,.28)
+   drop.current.position.set(small?1.1:2.45,small?1.25:.15,-1.1)
+   drop.current.scale.setScalar((small?.62:1.42)*(1+Math.sin(time*1.5)*.012)*intro)
+   drop.current.rotation.set(.08, time*.11, -.08)
+  }
+  if(ripples.current){
+   ripples.current.position.set(small?1.1:2.45,small?.05:-.95,-1.1)
+   ripples.current.rotation.x=-Math.PI/2
+   ripples.current.children.forEach((child,i)=>{
+    const pulse=(time*.18+i/3)%1
+    child.scale.setScalar(.28+pulse*1.65)
+    ;(child as T.Mesh).material && ((child as T.Mesh).material as T.MeshBasicMaterial).opacity=(1-pulse)*.24
+   })
+  }
+  for(let i=0;i<n;i++){
+   const c=seeds[i]
+   const u=(c.u+time*c.speed+k*.035)%1
+   const point=path.getPointAt(u,dummy.position)
+   const swirl=c.angle+time*.16+c.phase
+   dummy.position.set(point.x+Math.cos(swirl)*c.radius,point.y+Math.sin(swirl)*c.radius*.72,point.z)
+   const gather=T.MathUtils.smoothstep(k,.72,1)
+   dummy.position.lerp(target.set(end.x+Math.cos(swirl)*(1.2+(i%4)*.16),end.y+Math.sin(swirl)*(1.2+(i%4)*.16),end.z),gather*.72)
+   dummy.rotation.set(swirl*.3,time*.22+c.angle,swirl)
+   const scale=c.scale*(.9+.1*Math.sin(time*1.4+c.phase))
+   dummy.scale.set(scale,scale*.8,scale)
+   dummy.updateMatrix()
+   cells.current.setMatrixAt(i,dummy.matrix)
+  }
+  cells.current.instanceMatrix.needsUpdate=true
+ })
+ return <>
+  <group ref={drop}>
+   <mesh geometry={geometry[1]} material={material[1]}/>
+   <mesh geometry={geometry[1]} scale={1.025} material={new T.MeshPhysicalMaterial({color:'#ff5264',roughness:.2,transparent:true,opacity:.12,side:T.BackSide})}/>
+  </group>
+  <group ref={ripples}>
+   {rings.map((g,i)=><mesh key={i} geometry={g}><meshBasicMaterial color="#ff5264" transparent opacity={.2} depthWrite={false}/></mesh>)}
+  </group>
+  <instancedMesh ref={cells} args={[geometry[0],material[0],n]} frustumCulled={false}/>
+  <mesh geometry={new T.TubeGeometry(path,180,.018,8,false)}>
+   <meshBasicMaterial color="#9f1d2d" transparent opacity={.3}/>
+  </mesh>
+ </>
+}
 export default function Scene(props:{p:RefObject<number>,still:boolean,paused:boolean}){
- return <Canvas dpr={[1,1.5]} camera={{fov:42,position:[0,0,7]}} frameloop={props.paused?'never':props.still?'demand':'always'}>
-  <color attach="background" args={['#170306']}/><fog attach="fog" args={['#170306',7,22]}/>
-  <directionalLight position={[-4,5,6]} intensity={2.2} color="#ffe9df"/><pointLight position={[5,-2,2]} intensity={30} color="#ff2038"/>
-  <World p={props.p} still={props.still} n={typeof window!=='undefined'&&window.innerWidth<800?110:260}/></Canvas>}
+ return <Canvas dpr={[1,1.6]} camera={{fov:43,position:[0,1,7]}} frameloop={props.paused?'never':props.still?'demand':'always'}>
+  <color attach="background" args={['#100207']}/>
+  <fog attach="fog" args={['#100207',8,30]}/>
+  <ambientLight intensity={.5} color="#ffd5d1"/>
+  <directionalLight position={[-4,5,6]} intensity={2.4} color="#fff0e9"/>
+  <pointLight position={[5,1,2]} intensity={34} color="#ff2949" distance={18}/>
+  <pointLight position={[-5,-3,-10]} intensity={15} color="#a10b2a" distance={22}/>
+  <World p={props.p} still={props.still} n={typeof window!=='undefined'&&window.innerWidth<800?90:230}/>
+ </Canvas>
+}
