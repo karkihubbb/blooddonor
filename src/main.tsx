@@ -35,7 +35,7 @@ function Register(){
   <form onSubmit={go} className="stack"><label>Full name<input name="name" required minLength={2} maxLength={90} autoComplete="name"/></label><label>Phone number<input name="phone" type="tel" required pattern="[+0-9 \\-]{7,20}" autoComplete="tel"/></label><Groups/><label>Area / neighbourhood<input name="area" required maxLength={100} placeholder="e.g. Biratnagar-4, Morang"/></label><label className="check"><input type="checkbox" name="donated"/>I have donated blood before.</label><label>Last donation date, if you remember it<input name="date" type="date" max={new Date().toISOString().slice(0,10)}/></label>
   <label className="check"><input type="checkbox" required/>I confirm I am 18 or older.</label><label className="check"><input type="checkbox" required/>I agree that my name, phone number and blood group may be publicly listed if my registration is approved.</label>
   <button disabled={!db||state==='loading'}>{state==='loading'?'Registering…':'Register as a donor'}</button><p role="status">{msg}</p></form></section>}
-const STEPS=[['A person registers','Voluntarily, with consent to be contacted.'],['A registration is reviewed','Details are checked before a public listing is approved.'],['Someone searches','By blood group and area.'],['They connect','A hospital or blood bank confirms suitability and availability.']]
+const STEPS=[['Register','Share your details.'],['Review','Listings are checked before approval.'],['Search','Filter by blood group and area.'],['Connect','Confirm with a hospital or blood bank.']]
 function App(){
  const p=useRef(0),[paused,setPaused]=useState(false),[menu,setMenu]=useState(false),still=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  useEffect(()=>{const c=gsap.context(()=>{
@@ -45,7 +45,7 @@ function App(){
    m.add('(prefers-reduced-motion: no-preference)',()=>{
     gsap.from('h1 span span',{yPercent:120,rotate:3,stagger:.13,duration:1.35,ease:'expo.out',delay:.18})
     gsap.utils.toArray<HTMLElement>('.eyebrow,.paper h2,.paper>p,.close h2').forEach(el=>gsap.from(el,{y:32,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}}))
-    gsap.fromTo('.story em',{opacity:.16,color:'#bfa8aa'},{opacity:1,color:'#ff9aa5',stagger:.08,ease:'none',scrollTrigger:{trigger:'.story',start:'top 72%',end:'bottom 65%',scrub:true}})
+    
    })
    m.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)',()=>{
     const t=document.querySelector<HTMLElement>('.track')!
@@ -55,11 +55,11 @@ function App(){
    })
   });return()=>c.revert()},[])
  return <><div className="progress" aria-hidden="true"/><div className="scene" aria-hidden="true"><Safe><Suspense fallback={null}><Scene p={p} still={still} paused={paused}/></Suspense></Safe></div>
- <header><a href="#top" className="brand">Biratnagar Blood Network</a><button className="menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button><nav className={menu?'open':''} onClick={()=>setMenu(false)}><a href="#about">Our purpose</a><a href="#find">Find a donor</a><a href="#donate">Become a donor</a></nav></header>
- <main id="top"><section className="hero"><span className="eyebrow">BIRATNAGAR, NEPAL</span><h1>{['Blood donors,','closer to','home.'].map(l=><span key={l}><span>{l}</span></span>)}</h1><p>Find voluntary blood donors in your area.</p><div className="actions"><a href="#donate">Become a donor</a><a href="#find">Find a donor</a></div><div className="hero-meta"><strong>LOCAL DONOR NETWORK</strong><span>Biratnagar · Morang</span></div></section>
- <section id="about" className="story"><span className="eyebrow story-label">ABOUT</span><p>{'A simple way to connect people who are willing to donate blood with those looking for a donor.'.split(' ').map((w,i)=><em key={i}>{w} </em>)}</p></section>
+ <header><a href="#top" className="brand">Biratnagar Blood Network</a><button className="menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button><nav className={menu?'open':''} onClick={()=>setMenu(false)}><a href="#how">How it works</a><a href="#find">Find a donor</a><a href="#donate">Become a donor</a></nav></header>
+ <main id="top"><section className="hero"><span className="eyebrow">BIRATNAGAR, NEPAL</span><h1>{['Find a','blood donor.'].map(l=><span key={l}><span>{l}</span></span>)}</h1><p>A voluntary donor directory for Biratnagar.</p><div className="actions"><a href="#donate">Become a donor</a><a href="#find">Find a donor</a></div></section>
+ 
  <Find/>
- <section className="how"><span className="eyebrow">HOW IT WORKS</span><h2>Simple. Local. Connected.</h2><ol className="track">{STEPS.map(([a,b],i)=><li key={a}><i>{String(i+1).padStart(2,'0')}</i><h3>{a}</h3><p>{b}</p></li>)}</ol></section>
+ <section id="how" className="how"><span className="eyebrow">HOW IT WORKS</span><h2>Simple. Local. Connected.</h2><ol className="track">{STEPS.map(([a,b],i)=><li key={a}><i>{String(i+1).padStart(2,'0')}</i><h3>{a}</h3><p>{b}</p></li>)}</ol></section>
  <Register/>
  <section id="privacy" className="paper trust"><span className="eyebrow">IMPORTANT</span><h2>A note on safety.</h2><p>Contact donors respectfully. Donation is always voluntary.</p><p>This directory is not an emergency service. Confirm donor availability and medical suitability with a hospital or blood bank.</p></section>
  <section className="close"><span className="eyebrow">BIRATNAGAR BLOOD NETWORK</span><h2>Ready to help?</h2><div className="actions"><a href="#donate">Become a donor</a><a href="#find">Find a donor</a></div></section></main>
