@@ -5,7 +5,7 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{font-size:16px;line-height:1.6;overflow-x:hidden;background:#fff}
 a{color:inherit}button,input,select{font:inherit}ul,ol{list-style:none}
 ::selection{background:#f0d5da;color:#4d101d}
-.scene{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent;opacity:.22}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent;opacity:.48;transition:opacity .5s ease}
 .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent 65%);pointer-events:none}
 .scene canvas{display:block;mix-blend-mode:multiply}
 main,footer{position:relative;z-index:1}
@@ -110,6 +110,6 @@ footer span{width:100%;padding-top:1rem;border-top:1px solid var(--line);color:#
  .close{min-height:55svh}
  footer{padding:2rem 7vw}
  footer strong{width:100%}
- .scene{opacity:.13}
+ .scene{opacity:.28}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
