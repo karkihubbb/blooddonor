@@ -81,7 +81,8 @@ function World({p,still,n}:{p:RefObject<number>,still:boolean,n:number}){
    ripples.current.children.forEach((child,i)=>{
     const pulse=(time*.18+i/3)%1
     child.scale.setScalar(.28+pulse*1.65)
-    const mat=(child as T.Mesh).material as T.MeshBasicMaterial\n    mat.opacity=(1-pulse)*.24
+    const mat=(child as T.Mesh).material as T.MeshBasicMaterial
+    mat.opacity=(1-pulse)*.24
    })
   }
   for(let i=0;i<n;i++){
